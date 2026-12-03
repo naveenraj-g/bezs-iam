@@ -45,7 +45,10 @@ import { cn } from "@/lib/utils";
 function Signup() {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | undefined>();
-  const handleCaptchaToken = useCallback((token: string) => setCaptchaToken(token), []);
+  const handleCaptchaToken = useCallback(
+    (token: string) => setCaptchaToken(token),
+    [],
+  );
   const handleCaptchaExpire = useCallback(() => setCaptchaToken(undefined), []);
 
   const form = useForm<TSignupFormSchema>({
@@ -97,15 +100,15 @@ function Signup() {
   const queryString =
     typeof window !== "undefined" ? window.location.search : "";
 
-  const magicLinkHref = (() => {
-    if (typeof window === "undefined") return "/auth/magic-link";
-    const sp = new URLSearchParams(window.location.search);
-    if (sp.has("client_id") && sp.has("redirect_uri")) {
-      const oauthUrl = `/api/auth/oauth2/authorize?${sp.toString()}`;
-      return `/auth/magic-link?redirect=${encodeURIComponent(oauthUrl)}`;
-    }
-    return "/auth/magic-link";
-  })();
+  // const magicLinkHref = (() => {
+  //   if (typeof window === "undefined") return "/auth/magic-link";
+  //   const sp = new URLSearchParams(window.location.search);
+  //   if (sp.has("client_id") && sp.has("redirect_uri")) {
+  //     const oauthUrl = `/api/auth/oauth2/authorize?${sp.toString()}`;
+  //     return `/auth/magic-link?redirect=${encodeURIComponent(oauthUrl)}`;
+  //   }
+  //   return "/auth/magic-link";
+  // })();
 
   return (
     <Card className="max-w-sm w-full mx-auto">
@@ -118,13 +121,13 @@ function Signup() {
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSignup)}>
-            <FieldGroup>
+            <FieldGroup className="gap-5">
               {/* name */}
               <Controller
                 control={form.control}
                 name="name"
                 render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
+                  <Field data-invalid={fieldState.invalid} className="gap-2">
                     <FieldLabel htmlFor="name">Name</FieldLabel>
                     <Input
                       {...field}
@@ -144,7 +147,7 @@ function Signup() {
                 control={form.control}
                 name="username"
                 render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
+                  <Field data-invalid={fieldState.invalid} className="gap-2">
                     <FieldLabel htmlFor="username">Username</FieldLabel>
                     <Input
                       {...field}
@@ -167,7 +170,7 @@ function Signup() {
                 control={form.control}
                 name="email"
                 render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
+                  <Field data-invalid={fieldState.invalid} className="gap-2">
                     <FieldLabel htmlFor="email">Email</FieldLabel>
                     <Input
                       {...field}
@@ -187,7 +190,7 @@ function Signup() {
                 control={form.control}
                 name="password"
                 render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
+                  <Field data-invalid={fieldState.invalid} className="gap-2">
                     <FieldLabel htmlFor="password">Password</FieldLabel>
                     <InputGroup>
                       <InputGroupInput
@@ -216,7 +219,10 @@ function Signup() {
                 )}
               />
 
-              <Turnstile onToken={handleCaptchaToken} onExpire={handleCaptchaExpire} />
+              <Turnstile
+                onToken={handleCaptchaToken}
+                onExpire={handleCaptchaExpire}
+              />
 
               <div className="space-y-2.5">
                 <Controller
@@ -256,7 +262,7 @@ function Signup() {
                       "Create an account"
                     )}
                   </Button>
-                  <Link
+                  {/* <Link
                     href={magicLinkHref}
                     className={cn(
                       buttonVariants({ variant: "secondary" }),
@@ -264,7 +270,7 @@ function Signup() {
                     )}
                   >
                     <Mail /> Sign in with Magic Link
-                  </Link>
+                  </Link> */}
                 </div>
               </div>
 

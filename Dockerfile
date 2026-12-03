@@ -43,10 +43,10 @@ EXPOSE 3000
 # the other two before you build/deploy.
 
 # 1) First deployment — wait for DB, run migrations, seed all initial data, start app
-# CMD ["sh", "-c", "until nc -z iam-postgres 5432; do echo 'Waiting for DB...'; sleep 2; done; pnpm prisma migrate deploy && pnpm run seed:admin && pnpm run seed:patient-menu && pnpm run seed:doctor-menu && pnpm run seed:telemedicine-app-admin-menu && pnpm start"]
+CMD ["sh", "-c", "until nc -z iam-postgres 5432; do echo 'Waiting for DB...'; sleep 2; done; pnpm prisma migrate deploy && pnpm run seed:admin && pnpm run seed:patient-menu && pnpm run seed:doctor-menu && pnpm run seed:telemedicine-app-admin-menu && pnpm start"]
 
 # 2) Redeploy, no DB schema changes — wait for DB, start app only
-CMD ["sh", "-c", "until nc -z iam-postgres 5432; do echo 'Waiting for DB...'; sleep 2; done; pnpm start"]
+# CMD ["sh", "-c", "until nc -z iam-postgres 5432; do echo 'Waiting for DB...'; sleep 2; done; pnpm start"]
 
 # 3) Redeploy, DB schema changed — wait for DB, apply pending migrations, start app (no reseed)
 # CMD ["sh", "-c", "until nc -z iam-postgres 5432; do echo 'Waiting for DB...'; sleep 2; done; pnpm prisma migrate deploy && pnpm start"]

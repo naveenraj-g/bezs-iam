@@ -28,7 +28,9 @@
     "seed:doctor-menu:dev": "tsx --env-file=.env scripts/seed-doctor-menu.ts",
     "seed:telemedicine-app-admin-menu": "tsx scripts/seed-telemedicine-app-admin-menu.ts",
     "seed:telemedicine-app-admin-menu:dev": "tsx --env-file=.env scripts/seed-telemedicine-app-admin-menu.ts",
-    "db:migrate": "pnpm prisma migrate dev --name init"
+    "seed:app-admin-fhir": "tsx scripts/seed-app-admin-fhir-permissions.ts",
+    "seed:app-admin-fhir:dev": "tsx --env-file=.env scripts/seed-app-admin-fhir-permissions.ts",
+    "db:migrate":"pnpm prisma migrate dev --name init"
   },
   "dependencies": {
     "@better-auth/agent-auth": "^0.4.3",
