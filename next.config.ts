@@ -5,8 +5,6 @@
  * **Key settings:**
  * - `reactCompiler: true` — enables the React Compiler (formerly React Forget)
  *   for automatic memoization.
- * - `typescript.ignoreBuildErrors: true` — build proceeds despite TS errors
- *   (CI should run a separate type-check step).
  * - `output: "standalone"` — produces a self-contained build for Docker
  *   deployment (includes all node_modules in `.next/standalone`).
  * - **Security headers** — HSTS, X-Frame-Options, X-Content-Type-Options,
@@ -38,9 +36,6 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // deploymentId: process.env.NEXT_DEPLOYMENT_ID,
   reactCompiler: true,
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   output: "standalone",
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];

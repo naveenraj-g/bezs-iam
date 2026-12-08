@@ -85,6 +85,21 @@ function Signup() {
     const isOAuthFlow =
       searchParams.has("client_id") && searchParams.has("redirect_uri");
 
+    // Clients can send users here with `prompt=create` (OIDC Prompt Create).
+    // Registration is now done, so continue the original authorize request
+    // WITHOUT that prompt. Otherwise /oauth2/authorize sees `create` again and
+    // sends the user straight back to this page. The signed-query params
+    // (`exp`, `sig`) cover the prompt we are removing, so they go too; the
+    // original client request was unsigned anyway.
+    const prompts = (searchParams.get("prompt") ?? "").split(" ").filter(Boolean);
+    if (prompts.includes("create")) {
+      const remaining = prompts.filter((p) => p !== "create");
+      if (remaining.length) searchParams.set("prompt", remaining.join(" "));
+      else searchParams.delete("prompt");
+      searchParams.delete("exp");
+      searchParams.delete("sig");
+    }
+
     await execute({
       payload: values,
       captchaToken,
