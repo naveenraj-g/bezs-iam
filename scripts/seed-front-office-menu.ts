@@ -1,6 +1,8 @@
 /**
  * Seed script: Front Office app (patient registration and past medical records) + menu, resource, actions,
- * and the permissions of the "front-office" organization role.
+ * and the permissions of the two organization roles: "front-office-outpatient" (appointments) and
+ * "front-office-inpatient" (admissions). Both have patients and medical records. An older single "front-office"
+ * role is renamed to the outpatient one, together with the members, invitations and redirect URLs that name it.
  *
  * Single command:
  *   pnpm seed:front-office-menu        (uses DATABASE_URL from process env)
@@ -29,7 +31,9 @@
  * Menu structure:
  *   FRONT DESK (group)
  *     ├─ Patients
- *     └─ Medical records
+ *     ├─ Medical records
+ *     ├─ Appointments (outpatient role; a demo in hms-console for now: only the patient list is live data)
+ *     └─ Admissions   (inpatient role; a demo in hms-console for now: only the patient search is live data)
  */
 
 import { PrismaClient } from "../prisma/generated/prisma";
@@ -57,8 +61,17 @@ const APP_DESCRIPTION = "Patient registration and past medical records";
 const MENU_RESOURCE = "front-office";
 
 const ORG_SLUG = "kumaran-gastro-and-liver-care-center";
-/** The org role the front-desk staff sign in with (members carry it in member.role). */
-const FRONT_OFFICE_ROLE = "front-office";
+/** The org roles the front-desk staff sign in with (members carry them in member.role). */
+const OUTPATIENT_ROLE = "front-office-outpatient";
+const INPATIENT_ROLE = "front-office-inpatient";
+/** The one role before the split; renamed to the outpatient role. */
+const OLD_ROLE = "front-office";
+
+/** The menu items only one of the roles gets; every other item is for both. */
+const ONLY_FOR: Record<string, string> = {
+  "front-office-appointments": OUTPATIENT_ROLE,
+  "front-office-admissions": INPATIENT_ROLE,
+};
 
 /**
  * FHIR permissions the role needs, as { resource: actions }. They must exist already (seed:app-admin-fhir).
@@ -109,6 +122,18 @@ const MENU_GROUPS: MenuGroup[] = [
         href: "/front-office/medical-records",
         icon: "file-text",
       },
+      {
+        label: "Appointments",
+        slug: "front-office-appointments",
+        href: "/front-office/appointments",
+        icon: "calendar-clock",
+      },
+      {
+        label: "Admissions",
+        slug: "front-office-admissions",
+        href: "/front-office/admissions",
+        icon: "bed-double",
+      },
     ],
   },
 ];
@@ -121,6 +146,37 @@ const ALL_ITEMS = MENU_GROUPS.flatMap((group) => group.items);
 
 function permKey(itemSlug: string): string {
   return `${itemSlug}:read`;
+}
+
+/** member.role and invitation.role may hold several names, comma separated. */
+function renameIn(roles: string): string {
+  return roles
+    .split(",")
+    .map((role) => (role.trim() === OLD_ROLE ? OUTPATIENT_ROLE : role.trim()))
+    .join(",");
+}
+
+/** Renames the old single role in place (its id stays, so a user's active role is kept). */
+async function renameOldRole(organizationId: string) {
+  const old = await prisma.organizationRole.findFirst({ where: { organizationId, role: OLD_ROLE } });
+  if (!old) return;
+  if (await prisma.organizationRole.findFirst({ where: { organizationId, role: OUTPATIENT_ROLE } })) {
+    console.warn(`  WARN: both "${OLD_ROLE}" and "${OUTPATIENT_ROLE}" exist. Nothing renamed; move the members by hand.`);
+    return;
+  }
+
+  const members = await prisma.member.findMany({ where: { organizationId, role: { contains: OLD_ROLE } } });
+  const invitations = await prisma.invitation.findMany({ where: { organizationId, role: { contains: OLD_ROLE } } });
+
+  await prisma.$transaction([
+    prisma.organizationRole.update({ where: { id: old.id }, data: { role: OUTPATIENT_ROLE } }),
+    ...members.map((member) => prisma.member.update({ where: { id: member.id }, data: { role: renameIn(member.role) } })),
+    ...invitations.map((invitation) =>
+      prisma.invitation.update({ where: { id: invitation.id }, data: { role: renameIn(invitation.role ?? "") } }),
+    ),
+    prisma.userOrgRoleRedirect.updateMany({ where: { organizationId, role: OLD_ROLE }, data: { role: OUTPATIENT_ROLE } }),
+  ]);
+  console.log(`\n  Renamed "${OLD_ROLE}" to "${OUTPATIENT_ROLE}" (${members.length} member(s)).`);
 }
 
 // ------------------------------------------------------------------ //
@@ -275,7 +331,7 @@ async function main() {
     }
   }
 
-  // ── Phase 7: Grant to the org's front-office role (merge) ─────────
+  // ── Phase 7: The two org roles ────────────────────────────────────
   //
   // getUserPermissions() reads the role's JSON { [resource]: [actions] } as "resource:action" keys,
   // so a menu key "front-office-patients:read" is stored as { "front-office-patients": ["read"] }
@@ -283,45 +339,45 @@ async function main() {
   //
   console.log("\n━━━ Phase 7: Org Role Permissions ━━━━━━━━━━━━━━━━━━━━━━━━━━━");
 
-  const existingOrgRole = await prisma.organizationRole.findFirst({
-    where: { organizationId: org.id, role: FRONT_OFFICE_ROLE },
-  });
-
-  // Parse up front so malformed JSON aborts instead of being overwritten.
-  const permissionMap: Record<string, string[]> = existingOrgRole
-    ? (JSON.parse(existingOrgRole.permission) as Record<string, string[]>)
-    : {};
-
-  const grant = (name: string, actions: string[]) => {
-    permissionMap[name] = [...new Set([...(permissionMap[name] ?? []), ...actions])];
-  };
-
-  for (const item of ALL_ITEMS) grant(item.slug, ["read"]);
+  await renameOldRole(org.id);
 
   const grantedFhir: string[] = [];
   for (const [name, actions] of Object.entries(FHIR_GRANTS)) {
-    if (missingFhir.has(name)) continue;
-    grant(name, actions);
-    grantedFhir.push(...actions.map((action) => `${name}:${action}`));
+    if (!missingFhir.has(name)) grantedFhir.push(...actions.map((action) => `${name}:${action}`));
   }
-  const permissionJson = JSON.stringify(permissionMap);
 
-  if (existingOrgRole) {
-    await prisma.organizationRole.update({
-      where: { id: existingOrgRole.id },
-      data: { permission: permissionJson },
-    });
-    console.log(`\n  Role "${FRONT_OFFICE_ROLE}" updated (permissions merged).`);
-  } else {
-    await prisma.organizationRole.create({
-      data: {
-        id: randomUUID(),
-        organizationId: org.id,
-        role: FRONT_OFFICE_ROLE,
-        permission: permissionJson,
-      },
-    });
-    console.log(`\n  Role "${FRONT_OFFICE_ROLE}" created.`);
+  const findRole = (role: string) => prisma.organizationRole.findFirst({ where: { organizationId: org.id, role } });
+  // Anything added to the outpatient role by hand is shared with the inpatient role too.
+  const outpatient = await findRole(OUTPATIENT_ROLE);
+  const shared = outpatient ? (JSON.parse(outpatient.permission) as Record<string, string[]>) : {};
+
+  for (const role of [OUTPATIENT_ROLE, INPATIENT_ROLE]) {
+    const existing = await findRole(role);
+    // Parse up front so malformed JSON aborts instead of being overwritten.
+    const permissionMap: Record<string, string[]> = {
+      ...shared,
+      ...(existing ? (JSON.parse(existing.permission) as Record<string, string[]>) : {}),
+    };
+    const grant = (name: string, actions: string[]) => {
+      permissionMap[name] = [...new Set([...(permissionMap[name] ?? []), ...actions])];
+    };
+
+    for (const item of ALL_ITEMS) {
+      if (ONLY_FOR[item.slug] && ONLY_FOR[item.slug] !== role) delete permissionMap[item.slug];
+      else grant(item.slug, ["read"]);
+    }
+    for (const [name, actions] of Object.entries(FHIR_GRANTS)) {
+      if (!missingFhir.has(name)) grant(name, actions);
+    }
+
+    const permission = JSON.stringify(permissionMap);
+    if (existing) {
+      await prisma.organizationRole.update({ where: { id: existing.id }, data: { permission } });
+      console.log(`\n  Role "${role}" updated.`);
+    } else {
+      await prisma.organizationRole.create({ data: { id: randomUUID(), organizationId: org.id, role, permission } });
+      console.log(`\n  Role "${role}" created.`);
+    }
   }
 
   const menuKeys = ALL_ITEMS.map((item) => permKey(item.slug));
@@ -331,7 +387,7 @@ async function main() {
   console.log("✓ Seed complete.\n");
   console.log("  App:        ", APP_NAME, `(slug: ${APP_SLUG})`);
   console.log("  Org:        ", org.name, `(slug: ${ORG_SLUG})`);
-  console.log("  Role:       ", FRONT_OFFICE_ROLE);
+  console.log("  Roles:      ", OUTPATIENT_ROLE, INPATIENT_ROLE);
   console.log("  Menu keys:  ", menuKeys.join(", "));
   console.log("  FHIR keys:  ", grantedFhir.join(", ") || "(none)");
   console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n");
