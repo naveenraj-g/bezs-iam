@@ -24,6 +24,7 @@
  *     ├─ Locations
  *     └─ Healthcare services
  *   PEOPLE (group)
+ *     ├─ Patients
  *     ├─ Practitioners
  *     └─ Practitioner roles
  */
@@ -62,6 +63,7 @@ const FHIR_RESOURCES = [
   "organization",
   "location",
   "healthcare_service",
+  "patient",
   "practitioner",
   "practitioner_role",
 ];
@@ -114,6 +116,12 @@ const MENU_GROUPS: MenuGroup[] = [
     label: "People",
     slug: "administration-people",
     items: [
+      {
+        label: "Patients",
+        slug: "administration-patients",
+        href: "/administration/patients",
+        icon: "users",
+      },
       {
         label: "Practitioners",
         slug: "administration-practitioners",
@@ -311,6 +319,15 @@ async function main() {
       ...new Set([...(permissionMap[item.slug] ?? []), "read"]),
     ];
   }
+  // The full patient record (Patients list): register, edit, delete and link a user.
+  permissionMap.patient = [
+    ...new Set([...(permissionMap.patient ?? []), "create", "read", "update", "delete", "link"]),
+  ];
+  // Linking a user to a practitioner record (Practitioners list, "Link user account").
+  permissionMap.practitioner = [
+    ...new Set([...(permissionMap.practitioner ?? []), "link"]),
+  ];
+
   const permissionJson = JSON.stringify(permissionMap);
 
   if (existingOrgRole) {

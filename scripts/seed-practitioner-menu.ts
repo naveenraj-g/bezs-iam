@@ -39,14 +39,30 @@ const MENU_RESOURCE = "practitioner-app";
 const FHIR_GRANTS: Record<string, string[]> = {
   patient: ["read"],
   practitioner: ["read"],
-  appointment: ["read"],
-  encounter: ["read", "update"],
+  appointment: ["read", "update"],
+  encounter: ["create", "read", "update"],
+  composition: ["create", "read", "update"],
   document_reference: ["read"],
   questionnaire_response: ["create", "read", "update"],
   observation: ["create", "read", "update"],
   condition: ["create", "read", "update"],
   service_request: ["create", "read", "update"],
   medication_request: ["create", "read", "update"],
+};
+
+/**
+ * Resources that are created here if they are missing, with their actions: the consultation note's Composition (a FHIR
+ * resource not in seed:app-admin-fhir yet) and the HMS server's own `consultation_note` (not FHIR: the doctor's draft
+ * note; `accept` writes it to the patient record).
+ */
+const OWN_RESOURCES: Record<string, string[]> = {
+  composition: ["create", "read", "update"],
+  consultation_note: ["create", "read", "update", "accept"],
+};
+
+/** HMS server permissions granted to the doctor role. */
+const HMS_GRANTS: Record<string, string[]> = {
+  consultation_note: ["create", "read", "update", "accept"],
 };
 
 /** `slug` is unique per app and is the permission key prefix; `icon` must exist in hms-console's nav-icon.tsx. */
@@ -112,6 +128,23 @@ async function main() {
     }
   }
 
+  for (const [name, actions] of Object.entries(OWN_RESOURCES)) {
+    const own = await prisma.resource.upsert({
+      where: { name },
+      create: { name, description: `${name} API resource` },
+      update: {},
+    });
+    for (const action of actions) {
+      const key = `${name}:${action}`;
+      await prisma.resourceAction.upsert({
+        where: { key },
+        create: { resourceId: own.id, name: `${name} ${action}`, key, description: `${action} on ${name}` },
+        update: {},
+      });
+    }
+    console.log(`  Resource: ${name} (${actions.join(", ")})`);
+  }
+
   const existing = await prisma.organizationRole.findFirst({ where: { organizationId: org.id, role: ROLE } });
   // Parse up front so malformed JSON aborts instead of being overwritten.
   const permissionMap: Record<string, string[]> = existing ? (JSON.parse(existing.permission) as Record<string, string[]>) : {};
@@ -129,6 +162,17 @@ async function main() {
     await prisma.appResource.upsert({
       where: { appId_resourceId: { appId: app.id, resourceId: fhir.id } },
       create: { appId: app.id, resourceId: fhir.id },
+      update: {},
+    });
+    grant(name, actions);
+  }
+
+  for (const [name, actions] of Object.entries(HMS_GRANTS)) {
+    const own = await prisma.resource.findUnique({ where: { name } });
+    if (!own) continue;
+    await prisma.appResource.upsert({
+      where: { appId_resourceId: { appId: app.id, resourceId: own.id } },
+      create: { appId: app.id, resourceId: own.id },
       update: {},
     });
     grant(name, actions);
