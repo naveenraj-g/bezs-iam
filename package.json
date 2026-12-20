@@ -38,6 +38,8 @@
     "seed:laboratory-menu:dev": "tsx --env-file=.env scripts/seed-laboratory-menu.ts",
     "seed:practitioner-menu": "tsx scripts/seed-practitioner-menu.ts",
     "seed:practitioner-menu:dev": "tsx --env-file=.env scripts/seed-practitioner-menu.ts",
+    "seed:nurse-menu": "tsx scripts/seed-nurse-menu.ts",
+    "seed:nurse-menu:dev": "tsx --env-file=.env scripts/seed-nurse-menu.ts",
     "db:migrate": "pnpm prisma migrate dev --name init"
   },
   "dependencies": {
