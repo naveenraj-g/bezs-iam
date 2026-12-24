@@ -23,6 +23,10 @@
  *     ├─ Organizations
  *     ├─ Locations
  *     └─ Healthcare services
+ *   CLINICAL SETUP (group)
+ *     ├─ Tests and scans        (ActivityDefinition)
+ *     ├─ Sample types           (SpecimenDefinition)
+ *     └─ Result fields          (ObservationDefinition)
  *   PEOPLE (group)
  *     ├─ Patients
  *     ├─ Practitioners
@@ -116,6 +120,30 @@ const MENU_GROUPS: MenuGroup[] = [
         slug: "administration-healthcare-services",
         href: "/administration/healthcare-services",
         icon: "briefcase-medical",
+      },
+    ],
+  },
+  {
+    label: "Clinical setup",
+    slug: "administration-clinical-setup",
+    items: [
+      {
+        label: "Tests and scans",
+        slug: "administration-activity-definitions",
+        href: "/administration/activity-definitions",
+        icon: "flask-conical",
+      },
+      {
+        label: "Sample types",
+        slug: "administration-specimen-definitions",
+        href: "/administration/specimen-definitions",
+        icon: "test-tube",
+      },
+      {
+        label: "Result fields",
+        slug: "administration-observation-definitions",
+        href: "/administration/observation-definitions",
+        icon: "list-checks",
       },
     ],
   },
