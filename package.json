@@ -30,6 +30,8 @@
     "seed:telemedicine-app-admin-menu:dev": "tsx --env-file=.env scripts/seed-telemedicine-app-admin-menu.ts",
     "seed:app-admin-fhir": "tsx scripts/seed-app-admin-fhir-permissions.ts",
     "seed:app-admin-fhir:dev": "tsx --env-file=.env scripts/seed-app-admin-fhir-permissions.ts",
+    "seed:billing-menu": "tsx scripts/seed-billing-menu.ts",
+    "seed:billing-menu:dev": "tsx --env-file=.env scripts/seed-billing-menu.ts",
     "seed:administration-menu": "tsx scripts/seed-administration-menu.ts",
     "seed:administration-menu:dev": "tsx --env-file=.env scripts/seed-administration-menu.ts",
     "seed:front-office-menu": "tsx scripts/seed-front-office-menu.ts",

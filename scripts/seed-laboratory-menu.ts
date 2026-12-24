@@ -32,19 +32,29 @@ const ROLE = "laboratory-technician";
 const MENU_RESOURCE = "laboratory-app";
 
 /**
- * FHIR permissions of laboratory staff, as { resource: actions }. hms-console's screens are a demo and call none of
- * these yet; they are what the real operations will need.
+ * FHIR permissions of laboratory staff, as { resource: actions }. The Pathology desk is real (orders, the Task that
+ * accepts or declines them, then samples, results and reports); the Radiology desk is still a demo.
  */
 const FHIR_GRANTS: Record<string, string[]> = {
   patient: ["read"],
   practitioner: ["read"],
+  practitioner_role: ["read"],
+  appointment: ["read"],
   encounter: ["read"],
+  task: ["create", "read", "update"],
   service_request: ["read", "update"],
   specimen: ["create", "read", "update"],
   imaging_study: ["create", "read", "update"],
   observation: ["create", "read", "update"],
   diagnostic_report: ["create", "read", "update"],
   document_reference: ["create", "read"],
+  // The definitions the sample, result and report steps read: what a test needs (the sample, its result values).
+  activity_definition: ["read"],
+  specimen_definition: ["read"],
+  observation_definition: ["read"],
+  // The Payment column and the "accept only when paid" rule read the billing desk's charges and invoices (read only).
+  charge_item: ["read"],
+  invoice: ["read"],
 };
 
 /** `slug` is unique per app and is the permission key prefix; `icon` must exist in hms-console's nav-icon.tsx. */
