@@ -38,6 +38,8 @@
     "seed:front-office-menu:dev": "tsx --env-file=.env scripts/seed-front-office-menu.ts",
     "seed:laboratory-menu": "tsx scripts/seed-laboratory-menu.ts",
     "seed:laboratory-menu:dev": "tsx --env-file=.env scripts/seed-laboratory-menu.ts",
+    "seed:backend-service-role": "tsx scripts/seed-backend-service-role.ts",
+    "seed:backend-service-role:dev": "tsx --env-file=.env scripts/seed-backend-service-role.ts",
     "seed:practitioner-menu": "tsx scripts/seed-practitioner-menu.ts",
     "seed:practitioner-menu:dev": "tsx --env-file=.env scripts/seed-practitioner-menu.ts",
     "seed:nurse-menu": "tsx scripts/seed-nurse-menu.ts",
