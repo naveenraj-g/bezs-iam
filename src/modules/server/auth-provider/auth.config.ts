@@ -306,6 +306,10 @@ export const authConfig = {
     database: {
       joins: true,
     },
+    crossSubDomainCookies: {
+      enabled: true,
+      domain: "drgodly.com",
+    },
   },
 
   databaseHooks: {
@@ -706,6 +710,12 @@ export const authConfig = {
       storeClientSecret: "hashed",
 
       allowDynamicClientRegistration: false,
+
+      // A "web" client must use an https redirect URI. Development needs http://localhost:<port>/..., so plain
+      // http is accepted for the loopback hosts ONLY (this machine); every other host still has to be https.
+      allowInsecureRedirectUri: (url) =>
+        url.protocol === "http:" &&
+        ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname),
 
       clientPrivileges: ({ user }) => {
         if (!user) return false;

@@ -68,6 +68,13 @@ const FHIR_RESOURCES = [
   "practitioner_role",
 ];
 
+/**
+ * The clinic's test definitions (what a lab order is made of): the test itself, the sample it needs and the
+ * values it reports. The administrator manages them, so the role gets the four actions on each.
+ */
+const DEFINITION_RESOURCES = ["activity_definition", "specimen_definition", "observation_definition"];
+const CRUD = ["create", "read", "update", "delete"];
+
 // ------------------------------------------------------------------ //
 // Menu definition
 // ------------------------------------------------------------------ //
@@ -265,7 +272,26 @@ async function main() {
   });
   console.log(`\n  "${resource.name}" linked to app "${app.name}"`);
 
-  for (const name of FHIR_RESOURCES) {
+  // The definition resources must exist with their four actions. seed:app-admin-fhir is tied to one organisation
+  // and may not have been run (or run before these were added) on another database, so create any that are
+  // missing here. Existing ones are left as they are.
+  for (const name of DEFINITION_RESOURCES) {
+    const created = await prisma.resource.upsert({
+      where: { name },
+      create: { name, description: `${name} API resource` },
+      update: {},
+    });
+    for (const action of CRUD) {
+      const key = `${name}:${action}`;
+      await prisma.resourceAction.upsert({
+        where: { key },
+        create: { resourceId: created.id, name: `${name} ${action}`, key, description: `${action} on ${name}` },
+        update: {},
+      });
+    }
+  }
+
+  for (const name of [...FHIR_RESOURCES, ...DEFINITION_RESOURCES]) {
     const fhir = await prisma.resource.findUnique({ where: { name } });
     if (!fhir) {
       console.warn(
@@ -327,6 +353,11 @@ async function main() {
   permissionMap.practitioner = [
     ...new Set([...(permissionMap.practitioner ?? []), "link"]),
   ];
+
+  // Test definitions: create, read, update and delete.
+  for (const name of DEFINITION_RESOURCES) {
+    permissionMap[name] = [...new Set([...(permissionMap[name] ?? []), ...CRUD])];
+  }
 
   const permissionJson = JSON.stringify(permissionMap);
 
