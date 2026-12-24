@@ -82,6 +82,8 @@ const ONLY_FOR: Record<string, string> = {
  *   service_request               referrals: the referral an appointment is based on (create, read)
  *   practitioner_role, healthcare_service, location
  *                                 read only: the doctors to book with (a role, its service and its place)
+ *   communication                 create only: the message that tells a patient their visit is booked (status
+ *                                 "preparation"; a separate sender picks it up)
  */
 const FHIR_GRANTS: Record<string, string[]> = {
   patient: ["create", "read", "update"],
@@ -93,6 +95,7 @@ const FHIR_GRANTS: Record<string, string[]> = {
   practitioner_role: ["read"],
   healthcare_service: ["read"],
   location: ["read"],
+  communication: ["create"],
 };
 
 // ------------------------------------------------------------------ //
