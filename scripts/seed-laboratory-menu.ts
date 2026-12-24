@@ -125,19 +125,25 @@ async function main() {
 
   for (const item of ALL_ITEMS) grant(item.slug, ["read"]);
 
-  // The gateway serves ImagingStudy, but seed:app-admin-fhir does not list it: create it as that script would.
-  const imaging = await prisma.resource.upsert({
-    where: { name: "imaging_study" },
-    create: { name: "imaging_study", description: "imaging_study API resource" },
-    update: {},
-  });
-  for (const action of ["create", "read", "update", "delete"]) {
-    const key = `imaging_study:${action}`;
-    await prisma.resourceAction.upsert({
-      where: { key },
-      create: { resourceId: imaging.id, name: `imaging_study ${action}`, key, description: `${action} on imaging_study` },
+  // Make sure every FHIR resource this desk uses exists, with its four actions, exactly as seed:app-admin-fhir would
+  // create it. That script is tied to one organisation (fixed ids) and may not have been run, or run before these were
+  // added to its list, on another database; creating them here keeps this seed self-contained. Existing ones are left
+  // as they are.
+  const OWN_FHIR_RESOURCES = ["imaging_study", "task", "specimen", "specimen_definition", "observation_definition"];
+  for (const name of OWN_FHIR_RESOURCES) {
+    const created = await prisma.resource.upsert({
+      where: { name },
+      create: { name, description: `${name} API resource` },
       update: {},
     });
+    for (const action of ["create", "read", "update", "delete"]) {
+      const key = `${name}:${action}`;
+      await prisma.resourceAction.upsert({
+        where: { key },
+        create: { resourceId: created.id, name: `${name} ${action}`, key, description: `${action} on ${name}` },
+        update: {},
+      });
+    }
   }
 
   for (const [name, actions] of Object.entries(FHIR_GRANTS)) {
