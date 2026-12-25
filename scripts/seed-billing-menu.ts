@@ -29,8 +29,9 @@ const ROLE = "billing-cashier";
 const MENU_RESOURCE = "billing-app";
 
 /**
- * FHIR permissions of the billing desk. It reads the doctors' orders (ServiceRequest) and the price of each test
- * (ActivityDefinition, then the ChargeItemDefinition that points at it), writes the charges (ChargeItem) and the bills (Invoice).
+ * FHIR permissions of the billing desk. It reads the doctors' orders (ServiceRequest) and prescriptions (MedicationRequest) and
+ * the price of each test (ActivityDefinition, then the ChargeItemDefinition that points at it) and of each medicine (the
+ * ChargeItemDefinition found by the medicine's code), writes the charges (ChargeItem) and the bills (Invoice).
  */
 const FHIR_GRANTS: Record<string, string[]> = {
   patient: ["read"],
@@ -38,6 +39,7 @@ const FHIR_GRANTS: Record<string, string[]> = {
   practitioner_role: ["read"],
   encounter: ["read"],
   service_request: ["read"],
+  medication_request: ["read"],
   activity_definition: ["read"],
   charge_item_definition: ["read"],
   charge_item: ["create", "read", "update"],
@@ -110,7 +112,7 @@ async function main() {
   for (const item of ALL_ITEMS) grant(item.slug, ["read"]);
 
   // The gateway serves these, but seed:app-admin-fhir does not list them: create them as that script would (idempotent).
-  for (const name of ["charge_item", "charge_item_definition", "invoice"]) {
+  for (const name of ["charge_item", "charge_item_definition", "invoice", "medication_request"]) {
     const created = await prisma.resource.upsert({ where: { name }, create: { name, description: `${name} API resource` }, update: {} });
     for (const action of ["create", "read", "update", "delete"]) {
       const key = `${name}:${action}`;
