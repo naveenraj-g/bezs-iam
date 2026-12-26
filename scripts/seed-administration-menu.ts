@@ -76,7 +76,13 @@ const FHIR_RESOURCES = [
  * The clinic's test definitions (what a lab order is made of): the test itself, the sample it needs and the
  * values it reports. The administrator manages them, so the role gets the four actions on each.
  */
-const DEFINITION_RESOURCES = ["activity_definition", "specimen_definition", "observation_definition"];
+const DEFINITION_RESOURCES = [
+  "activity_definition",
+  "specimen_definition",
+  "observation_definition",
+  "charge_item_definition",
+  "plan_definition",
+];
 const CRUD = ["create", "read", "update", "delete"];
 
 // ------------------------------------------------------------------ //
@@ -124,26 +130,39 @@ const MENU_GROUPS: MenuGroup[] = [
     ],
   },
   {
-    label: "Clinical setup",
+    // The slug keeps its old name on purpose: a new slug would leave the old group behind, empty, in IAM.
+    label: "Definitions",
     slug: "administration-clinical-setup",
     items: [
       {
-        label: "Tests and scans",
+        label: "Activity",
         slug: "administration-activity-definitions",
         href: "/administration/activity-definitions",
         icon: "flask-conical",
       },
       {
-        label: "Sample types",
+        label: "Specimen",
         slug: "administration-specimen-definitions",
         href: "/administration/specimen-definitions",
         icon: "test-tube",
       },
       {
-        label: "Result fields",
+        label: "Observation",
         slug: "administration-observation-definitions",
         href: "/administration/observation-definitions",
         icon: "list-checks",
+      },
+      {
+        label: "Charge item",
+        slug: "administration-charge-item-definitions",
+        href: "/administration/charge-item-definitions",
+        icon: "receipt",
+      },
+      {
+        label: "Plan",
+        slug: "administration-plan-definitions",
+        href: "/administration/plan-definitions",
+        icon: "clipboard-list",
       },
     ],
   },
