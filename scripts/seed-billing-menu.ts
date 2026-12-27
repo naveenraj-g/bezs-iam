@@ -52,7 +52,14 @@ const MENU_GROUPS = [
   {
     label: "Billing",
     slug: "billing-group",
-    items: [{ label: "Patients", slug: "billing-patients", href: "/billing/patients", icon: "receipt" }],
+    items: [
+      { label: "Lab orders", slug: "billing-lab-orders", href: "/billing/lab-orders", icon: "flask-conical" },
+      { label: "Medications", slug: "billing-medications", href: "/billing/medications", icon: "pill" },
+      // Placeholders for now: the pages exist in hms-console and say they are not built yet.
+      { label: "Consultation", slug: "billing-consultation", href: "/billing/consultation", icon: "stethoscope" },
+      { label: "Discharge", slug: "billing-discharge", href: "/billing/discharge", icon: "bed-double" },
+      { label: "Advance payment", slug: "billing-advance-payment", href: "/billing/advance-payment", icon: "wallet" },
+    ],
   },
 ];
 
@@ -102,6 +109,9 @@ async function main() {
       console.log(`  Menu: ${group.label} / ${item.label} → ${item.href} [${key}]`);
     }
   }
+
+  // The single "Patients" page was split into Lab orders and Medications: the old menu item goes.
+  await prisma.appMenuNode.deleteMany({ where: { appId: app.id, slug: "billing-patients" } });
 
   const existing = await prisma.organizationRole.findFirst({ where: { organizationId: org.id, role: ROLE } });
   // Parse up front so malformed JSON aborts instead of being overwritten.
