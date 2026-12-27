@@ -27,6 +27,10 @@
  *     ├─ Tests and scans        (ActivityDefinition)
  *     ├─ Sample types           (SpecimenDefinition)
  *     └─ Result fields          (ObservationDefinition)
+ *   PHARMACY (group)
+ *     └─ Medication             (Medication)
+ *   CARE COORDINATION (group)
+ *     └─ Care team              (CareTeam)
  *   PEOPLE (group)
  *     ├─ Patients
  *     ├─ Practitioners
@@ -83,6 +87,14 @@ const DEFINITION_RESOURCES = [
   "charge_item_definition",
   "plan_definition",
 ];
+/**
+ * Clinical records the administrator manages besides the definitions: the drug products (Medication) and the
+ * teams that look after a patient (CareTeam). Same treatment: the resource and its four actions are created here
+ * if missing, linked to the app, and granted to the administrator role.
+ */
+const CLINICAL_RESOURCES = ["medication", "care_team"];
+/** Everything the administrator gets create/read/update/delete on, beyond the people and setup resources above. */
+const MANAGED_RESOURCES = [...DEFINITION_RESOURCES, ...CLINICAL_RESOURCES];
 const CRUD = ["create", "read", "update", "delete"];
 
 // ------------------------------------------------------------------ //
@@ -163,6 +175,31 @@ const MENU_GROUPS: MenuGroup[] = [
         slug: "administration-plan-definitions",
         href: "/administration/plan-definitions",
         icon: "clipboard-list",
+      },
+    ],
+  },
+  {
+    // Item names are the FHIR resource names; the group says what area they belong to.
+    label: "Pharmacy",
+    slug: "administration-pharmacy",
+    items: [
+      {
+        label: "Medication",
+        slug: "administration-medications",
+        href: "/administration/medications",
+        icon: "pill",
+      },
+    ],
+  },
+  {
+    label: "Care coordination",
+    slug: "administration-care-coordination",
+    items: [
+      {
+        label: "Care team",
+        slug: "administration-care-teams",
+        href: "/administration/care-teams",
+        icon: "heart-pulse",
       },
     ],
   },
@@ -319,10 +356,10 @@ async function main() {
   });
   console.log(`\n  "${resource.name}" linked to app "${app.name}"`);
 
-  // The definition resources must exist with their four actions. seed:app-admin-fhir is tied to one organisation
+  // The definition and clinical resources must exist with their four actions. seed:app-admin-fhir is tied to one organisation
   // and may not have been run (or run before these were added) on another database, so create any that are
   // missing here. Existing ones are left as they are.
-  for (const name of DEFINITION_RESOURCES) {
+  for (const name of MANAGED_RESOURCES) {
     const created = await prisma.resource.upsert({
       where: { name },
       create: { name, description: `${name} API resource` },
@@ -338,7 +375,7 @@ async function main() {
     }
   }
 
-  for (const name of [...FHIR_RESOURCES, ...DEFINITION_RESOURCES]) {
+  for (const name of [...FHIR_RESOURCES, ...MANAGED_RESOURCES]) {
     const fhir = await prisma.resource.findUnique({ where: { name } });
     if (!fhir) {
       console.warn(
@@ -401,8 +438,8 @@ async function main() {
     ...new Set([...(permissionMap.practitioner ?? []), "link"]),
   ];
 
-  // Test definitions: create, read, update and delete.
-  for (const name of DEFINITION_RESOURCES) {
+  // Test definitions, medications and care teams: create, read, update and delete.
+  for (const name of MANAGED_RESOURCES) {
     permissionMap[name] = [...new Set([...(permissionMap[name] ?? []), ...CRUD])];
   }
 
