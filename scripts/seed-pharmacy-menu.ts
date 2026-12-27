@@ -39,7 +39,7 @@ const FHIR_GRANTS: Record<string, string[]> = {
   practitioner: ["read"],
   practitioner_role: ["read"],
   medication_request: ["read"],
-  medication_dispense: ["create", "read"],
+  medication_dispense: ["create", "read", "update"],
   charge_item: ["read"],
   invoice: ["read"],
 };

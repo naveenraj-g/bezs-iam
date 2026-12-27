@@ -40,6 +40,7 @@ const FHIR_GRANTS: Record<string, string[]> = {
   encounter: ["read"],
   service_request: ["read"],
   medication_request: ["read"],
+  medication_dispense: ["read"],
   activity_definition: ["read"],
   charge_item_definition: ["read"],
   charge_item: ["create", "read", "update"],
@@ -112,7 +113,7 @@ async function main() {
   for (const item of ALL_ITEMS) grant(item.slug, ["read"]);
 
   // The gateway serves these, but seed:app-admin-fhir does not list them: create them as that script would (idempotent).
-  for (const name of ["charge_item", "charge_item_definition", "invoice", "medication_request"]) {
+  for (const name of ["charge_item", "charge_item_definition", "invoice", "medication_request", "medication_dispense"]) {
     const created = await prisma.resource.upsert({ where: { name }, create: { name, description: `${name} API resource` }, update: {} });
     for (const action of ["create", "read", "update", "delete"]) {
       const key = `${name}:${action}`;
