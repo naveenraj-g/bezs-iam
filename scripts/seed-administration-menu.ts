@@ -26,7 +26,8 @@
  *   CLINICAL SETUP (group)
  *     ├─ Tests and scans        (ActivityDefinition)
  *     ├─ Sample types           (SpecimenDefinition)
- *     └─ Result fields          (ObservationDefinition)
+ *     ├─ Result fields          (ObservationDefinition)
+ *     └─ Device                 (DeviceDefinition)
  *   PHARMACY (group)
  *     └─ Medication             (Medication)
  *   CARE COORDINATION (group)
@@ -86,6 +87,7 @@ const DEFINITION_RESOURCES = [
   "observation_definition",
   "charge_item_definition",
   "plan_definition",
+  "device_definition",
 ];
 /**
  * Clinical records the administrator manages besides the definitions: the drug products (Medication) and the
@@ -175,6 +177,12 @@ const MENU_GROUPS: MenuGroup[] = [
         slug: "administration-plan-definitions",
         href: "/administration/plan-definitions",
         icon: "clipboard-list",
+      },
+      {
+        label: "Device",
+        slug: "administration-device-definitions",
+        href: "/administration/device-definitions",
+        icon: "cpu",
       },
     ],
   },
