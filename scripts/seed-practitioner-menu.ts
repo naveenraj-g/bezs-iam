@@ -48,6 +48,8 @@ const FHIR_GRANTS: Record<string, string[]> = {
   condition: ["create", "read", "update"],
   service_request: ["create", "read", "update"],
   medication_request: ["create", "read", "update"],
+  // The "Admit patient" dialog lists the wards, rooms and beds to choose from.
+  location: ["read"],
 };
 
 /**
