@@ -54,8 +54,12 @@ const FHIR_GRANTS: Record<string, string[]> = {
   medication_dispense: ["read"],
 };
 
-/** Resources created here if missing (none: the nurse only uses FHIR resources). */
-const OWN_RESOURCES: Record<string, string[]> = {};
+/** Resources and actions created here if missing (the rest of what the nurse uses comes from the admin FHIR seed). */
+const OWN_RESOURCES: Record<string, string[]> = {
+  // The FHIR resource the medication chart writes. The admin FHIR seed also creates it, but that seed is tied to one database's
+  // role id, so it may not have run (or may not run) on another one; creating it here (idempotent) makes this seed self-sufficient.
+  medication_administration: ["create", "read", "update", "delete"],
+};
 
 /** HMS server permissions granted to the nurse role (none: the vitals use the FHIR permissions above). */
 const HMS_GRANTS: Record<string, string[]> = {};
