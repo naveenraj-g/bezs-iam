@@ -60,8 +60,12 @@ const MENU_GROUPS = [
     slug: "nurse-nursing",
     items: [
       { label: "Outpatient", slug: "nurse-outpatient", href: "/nurse/outpatient", icon: "stethoscope" },
-      { label: "Inpatient", slug: "nurse-inpatient", href: "/nurse/inpatient", icon: "bed-double" },
     ],
+  },
+  {
+    label: "Inpatient care",
+    slug: "nurse-inpatient-care",
+    items: [{ label: "Inpatient", slug: "nurse-inpatient", href: "/nurse/inpatient", icon: "bed-double" }],
   },
 ];
 
