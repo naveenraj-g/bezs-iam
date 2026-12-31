@@ -45,6 +45,11 @@ const FHIR_GRANTS: Record<string, string[]> = {
   appointment: ["read"],
   encounter: ["create", "read"],
   observation: ["create", "read", "update"],
+  // The inpatient list reads the stays (Encounters) and the ward or bed each is in.
+  location: ["read"],
+  // The medication chart: the doctor's stay medicines, and the doses the nurse records as given or not given.
+  medication_request: ["read"],
+  medication_administration: ["create", "read", "update"],
 };
 
 /** Resources created here if missing (none: the nurse only uses FHIR resources). */
