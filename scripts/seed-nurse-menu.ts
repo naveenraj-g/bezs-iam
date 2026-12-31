@@ -13,7 +13,8 @@
  *
  * Menu structure:
  *   NURSING (group)
- *     ├─ Outpatient   (today's appointments; the nurse records the vitals)
+ *     └─ Outpatient   (today's appointments; the nurse records the vitals)
+ *   INPATIENT CARE (group)
  *     └─ Inpatient    (patients in a bed; the nurse writes the TPR, bedside, notes, intake/output and shift charts)
  */
 
