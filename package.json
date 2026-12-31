@@ -46,6 +46,8 @@
     "seed:practitioner-menu:dev": "tsx --env-file=.env scripts/seed-practitioner-menu.ts",
     "seed:nurse-menu": "tsx scripts/seed-nurse-menu.ts",
     "seed:nurse-menu:dev": "tsx --env-file=.env scripts/seed-nurse-menu.ts",
+    "check:nurse-permissions": "tsx scripts/check-nurse-permissions.ts",
+    "check:nurse-permissions:dev": "tsx --env-file=.env scripts/check-nurse-permissions.ts",
     "seed:inpatient-menu": "tsx scripts/seed-inpatient-menu.ts",
     "seed:inpatient-menu:dev": "tsx --env-file=.env scripts/seed-inpatient-menu.ts",
     "db:migrate": "pnpm prisma migrate dev --name init"

@@ -50,6 +50,8 @@ const FHIR_GRANTS: Record<string, string[]> = {
   // The medication chart: the doctor's stay medicines, and the doses the nurse records as given or not given.
   medication_request: ["read"],
   medication_administration: ["create", "read", "update"],
+  // Whether the pharmacy has dispensed a medicine (its MedicationDispense), shown on the chart; the nurse never writes it.
+  medication_dispense: ["read"],
 };
 
 /** Resources created here if missing (none: the nurse only uses FHIR resources). */
