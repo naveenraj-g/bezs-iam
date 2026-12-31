@@ -13,7 +13,8 @@
  *
  * Menu structure:
  *   NURSING (group)
- *     └─ Outpatient   (today's appointments; the nurse records the vitals)
+ *     ├─ Outpatient   (today's appointments; the nurse records the vitals)
+ *     └─ Inpatient    (patients in a bed; the nurse writes the TPR, bedside, notes, intake/output and shift charts)
  */
 
 import { PrismaClient } from "../prisma/generated/prisma";
@@ -56,7 +57,10 @@ const MENU_GROUPS = [
   {
     label: "Nursing",
     slug: "nurse-nursing",
-    items: [{ label: "Outpatient", slug: "nurse-outpatient", href: "/nurse/outpatient", icon: "stethoscope" }],
+    items: [
+      { label: "Outpatient", slug: "nurse-outpatient", href: "/nurse/outpatient", icon: "stethoscope" },
+      { label: "Inpatient", slug: "nurse-inpatient", href: "/nurse/inpatient", icon: "bed-double" },
+    ],
   },
 ];
 
