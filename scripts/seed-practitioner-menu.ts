@@ -50,6 +50,8 @@ const FHIR_GRANTS: Record<string, string[]> = {
   medication_request: ["create", "read", "update"],
   // The "Admit patient" dialog lists the wards, rooms and beds, and holds the one chosen (its status becomes occupied).
   location: ["read", "update"],
+  // The stay chart's Nursing tab and the Medicines tab show the doses the nurses gave (read only; the nurse role writes them).
+  medication_administration: ["read"],
 };
 
 /**
@@ -60,6 +62,8 @@ const FHIR_GRANTS: Record<string, string[]> = {
 const OWN_RESOURCES: Record<string, string[]> = {
   composition: ["create", "read", "update"],
   consultation_note: ["create", "read", "update", "accept"],
+  // Created by the nurse seed too (idempotent): the doctor only reads it, but the resource must exist to be granted.
+  medication_administration: ["create", "read", "update", "delete"],
 };
 
 /** HMS server permissions granted to the doctor role. */
