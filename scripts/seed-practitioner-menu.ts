@@ -52,6 +52,8 @@ const FHIR_GRANTS: Record<string, string[]> = {
   location: ["read", "update"],
   // The stay chart's Nursing tab and the Medicines tab show the doses the nurses gave (read only; the nurse role writes them).
   medication_administration: ["read"],
+  // ...and what the pharmacy did about each medicine (handed over or not), shown beside the doses. The pharmacy seed creates the resource.
+  medication_dispense: ["read"],
 };
 
 /**
